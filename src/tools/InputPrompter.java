@@ -104,7 +104,16 @@ public class InputPrompter {
             }
         }
 
-        LocalDate establishedDate = inputHelper.readDate("Enter Established Date (dd/MM/yyyy): ");
+        LocalDate establishedDate;
+        while (true) {
+            establishedDate = inputHelper.readDate("Enter Established Date (dd/MM/yyyy): ");
+            try {
+                insValidator.checkEstablishedDateAfterRegistration(establishedDate, licensePlate);
+                break;
+            } catch (ValidationException e) {
+                System.err.println(e.getMessage());
+            }
+        }
 
         int period;
         while (true) {

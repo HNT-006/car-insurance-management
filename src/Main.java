@@ -47,7 +47,7 @@ public class Main {
                 insValidator
         );
 
-        // 6. Initialize Controller (System Dispatcher)
+  7      // 6. Initialize Controller (System Dispatcher)
         Controller controller = new Controller(
                 service,
                 inputHelper,

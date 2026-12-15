@@ -3,6 +3,8 @@ package validator;
 import models.Insurance;
 import repository.InsuranceRepoInt;
 import repository.CarRepoInt;
+import java.time.LocalDate;
+import models.Car;
 
 public class InsuranceValidator implements Validator<Insurance> {
 
@@ -27,6 +29,14 @@ public class InsuranceValidator implements Validator<Insurance> {
     public void checkEstablishedDate(Object establishedDate) throws ValidationException {
         if (establishedDate == null) {
             throw new ValidationException(">>> [!] ERROR: ESTABLISHED DATE CANNOT BE EMPTY.");
+        }
+    }
+
+    public void checkEstablishedDateAfterRegistration(LocalDate establishedDate, String licensePlate) throws ValidationException {
+        Car car = carRepo.find(licensePlate);
+        if (car != null && !establishedDate.isAfter(car.getRegistrationDate())) {
+            throw new ValidationException(">>> [!] ERROR: ESTABLISHED DATE MUST BE AFTER THE CAR REGISTRATION DATE ("
+                    + car.getRegistrationDate().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ").");
         }
     }
 
@@ -66,6 +76,7 @@ public class InsuranceValidator implements Validator<Insurance> {
         checkInsuranceId(insurance.getInsuranceId(), isUpdate);
         checkEstablishedDate(insurance.getEstablishedDate());
         checkLicensePlate(insurance.getLicensePlate());
+        checkEstablishedDateAfterRegistration(insurance.getEstablishedDate(), insurance.getLicensePlate());
         checkCustomerName(insurance.getCustomerName());
         checkPeriod(insurance.getPeriod());
         checkFee(insurance.getFee());
