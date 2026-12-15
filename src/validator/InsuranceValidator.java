@@ -2,17 +2,19 @@ package validator;
 
 import models.Insurance;
 import repository.InsuranceRepoInt;
+import repository.CarRepoInt;
 
 public class InsuranceValidator implements Validator<Insurance> {
 
     private final InsuranceRepoInt insuranceRepo;
+    private final CarRepoInt carRepo;
 
-    public InsuranceValidator(InsuranceRepoInt insuranceRepo) {
+    public InsuranceValidator(InsuranceRepoInt insuranceRepo, CarRepoInt carRepo) {
         this.insuranceRepo = insuranceRepo;
+        this.carRepo = carRepo;
     }
 
     // --- FIELD-BY-FIELD VALIDATION METHODS ---
-
     public void checkInsuranceId(String insuranceId, boolean isUpdate) throws ValidationException {
         if (insuranceId == null || !insuranceId.matches(INSURANCE_ID_REGEX)) {
             throw new ValidationException(">>> [!] ERROR: INVALID INSURANCE ID. MUST BE 4 TO 10 ALPHANUMERIC CHARACTERS.");
@@ -32,11 +34,14 @@ public class InsuranceValidator implements Validator<Insurance> {
         if (licensePlate == null || !licensePlate.matches(LICENSE_PLATE_REGEX)) {
             throw new ValidationException(">>> [!] ERROR: INVALID LICENSE PLATE FORMAT.");
         }
+        if (!carRepo.exists(licensePlate)) {
+            throw new ValidationException(">>> [!] ERROR: LICENSE PLATE DOES NOT EXIST. PLEASE ADD CAR INFORMATION FIRST.");
+        }
     }
 
     public void checkCustomerName(String customerName) throws ValidationException {
         if (customerName == null || !customerName.matches(OWNER_NAME_REGEX)) {
-            throw new ValidationException(">>> [!] ERROR: CUSTOMER NAME MUST BE BETWEEN 2 AND 35 CHARACTERS.");
+            throw new ValidationException(">>> [!] ERROR: CUSTOMER NAME MUST BE 2 TO 35 ALPHABETIC CHARACTERS.");
         }
     }
 
@@ -53,7 +58,6 @@ public class InsuranceValidator implements Validator<Insurance> {
     }
 
     // --- OVERALL VALIDATE METHOD ---
-
     @Override
     public void validate(Insurance insurance, boolean isUpdate) throws ValidationException {
         if (insurance == null) {

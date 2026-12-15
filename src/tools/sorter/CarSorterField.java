@@ -20,21 +20,21 @@ import models.Car;
 //    private int vehicleType; //5, 7 or 9 seats **
 //
 //AME_STUDENT(Comparator.comparing(Student::getName)),
-public enum CarSorterField implements SorterField<Car>{
-    LICENSE_PLATE(Comparator.comparing(Car::getLicensePlate)),
-    CAR_OWNER(Comparator.comparing(Car::getCarOwner)),
+public enum CarSorterField implements SorterField<Car> {
+    LICENSE_PLATE(Comparator.comparing(Car::getLicensePlate, String.CASE_INSENSITIVE_ORDER)),
+    CAR_OWNER(Comparator.comparing(Car::getCarOwner, String.CASE_INSENSITIVE_ORDER)),
     REGISTRATION_DATE(Comparator.comparing(Car::getRegistrationDate)),
     VEHICLE_VALUE(Comparator.comparingInt(Car::getVehicleValue)),
     VEHICLE_TYPE(Comparator.comparingInt(Car::getVehicleType));
-    
+
     private final Comparator<Car> comparator;
 
     private CarSorterField(Comparator<Car> comparator) {
         this.comparator = comparator;
     }
-    
+
     @Override
-    public Comparator<Car> getComparator(){
+    public Comparator<Car> getComparator() {
         return comparator;
     }
 }

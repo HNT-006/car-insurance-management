@@ -17,14 +17,14 @@ import models.Insurance;
 //    private String customerName; **
 //    private int period; // In {12, 24, 36}
 //    private double fee;
-public enum InsuranceSorterField implements SorterField<Insurance>{
-    INSURANCE_ID(Comparator.comparing(Insurance::getInsuranceId)),
+public enum InsuranceSorterField implements SorterField<Insurance> {
+    INSURANCE_ID(Comparator.comparing(Insurance::getInsuranceId, String.CASE_INSENSITIVE_ORDER)),
+    LICENSE_PLATE(Comparator.comparing(Insurance::getLicensePlate, String.CASE_INSENSITIVE_ORDER)),
+    CUSTOMER_NAME(Comparator.comparing(Insurance::getCustomerName, String.CASE_INSENSITIVE_ORDER)),
     ESTABLISHED_DATE(Comparator.comparing(Insurance::getEstablishedDate)),
-    LICENSE_PLATE(Comparator.comparing(Insurance::getLicensePlate)),
-    CUSTOMER_NAME(Comparator.comparing(Insurance::getCustomerName)),
     PERIOD(Comparator.comparingInt(Insurance::getPeriod)),
     FEE(Comparator.comparingDouble(Insurance::getFee));
-    
+
     /*Đối với kiểu dữ liệu nguyên thuỷ, int và double, ta nên dùng comparingInt và comparingDouble
     Lý do: 
     Cơ chế: comparing() sẽ gọi Function<T, O> trong đó O là Object, để so sánh.

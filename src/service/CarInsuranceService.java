@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import repository.CarRepoInt;
 import repository.InsuranceRepoInt;
+import validator.Validator;
 
 public class CarInsuranceService {
 
@@ -24,29 +25,35 @@ public class CarInsuranceService {
     private final FileHandler fileHandler;
     private final RecordSorter recordSorter;
     private final FeeCalculator feeCalculator;
+    private final Validator<Car> carValidator;
+    private final Validator<Insurance> insuranceValidator;
 
     private boolean dirtyFlag = false;
 
     public CarInsuranceService(CarRepoInt carRepo,
-                               InsuranceRepoInt insRepo,
-                               FileHandler fileHandler,
-                               RecordSorter recordSorter,
-                               FeeCalculator feeCalculator) {
+            InsuranceRepoInt insRepo,
+            FileHandler fileHandler,
+            RecordSorter recordSorter,
+            FeeCalculator feeCalculator,
+            Validator<Car> carValidator,
+            Validator<Insurance> insuranceValidator) {
         this.carRepo = carRepo;
         this.insRepo = insRepo;
         this.fileHandler = fileHandler;
         this.recordSorter = recordSorter;
         this.feeCalculator = feeCalculator;
-    }
-
-    public boolean isDirty() {
-        return dirtyFlag;
+        this.carValidator = carValidator;
+        this.insuranceValidator = insuranceValidator;
     }
 
     // =========================================================================
     // CAR FUNCTIONALITIES
     // =========================================================================
+    public boolean isDirty() {
+        return dirtyFlag;
+    }
     public void addCar(Car car) {
+        carValidator.validate(car, false);
         carRepo.add(car);
         dirtyFlag = true;
     }
@@ -64,7 +71,11 @@ public class CarInsuranceService {
         if (existingCar == null) {
             throw new ValidationException("UNREGISTERED VEHICLE");
         }
+        if (updatedCar == null || !licensePlate.equalsIgnoreCase(updatedCar.getLicensePlate())) {
+            throw new ValidationException(">>> [!] ERROR: LICENSE PLATE CANNOT BE CHANGED DURING UPDATE.");
+        }
 
+        carValidator.validate(updatedCar, true);
         carRepo.update(licensePlate, updatedCar);
         dirtyFlag = true;
     }
@@ -89,8 +100,8 @@ public class CarInsuranceService {
             throw new ValidationException(">>> [!] ERROR: LICENSE PLATE DOES NOT EXIST. PLEASE ADD CAR INFORMATION FIRST.");
         }
 
-        double calculatedFee = feeCalculator.calculateFee(car, insurance.getPeriod());
-        insurance.setFee(calculatedFee);
+        insurance.setFee(feeCalculator.calculateFee(car, insurance.getPeriod()));
+        insuranceValidator.validate(insurance, false);
 
         insRepo.add(insurance);
         dirtyFlag = true;
@@ -113,18 +124,14 @@ public class CarInsuranceService {
     }
 
     public boolean saveData() {
-        boolean isCarsSaved = fileHandler.saveCars(carRepo.display());
-        boolean isInsurancesSaved = fileHandler.saveInsurances(insRepo.display());
-
-        if (isCarsSaved && isInsurancesSaved) {
-            dirtyFlag = false;
-            return true;
+        if (!fileHandler.saveAll(carRepo.display(), insRepo.display())) {
+            return false;
         }
-
-        return false;
+        dirtyFlag = false;
+        return true;
     }
 
-       public boolean loadData() {
+    public boolean loadData() {
         Optional<Map<String, Car>> cars = fileHandler.loadCars();
         Optional<Map<String, Insurance>> insurances = fileHandler.loadInsurances();
 

@@ -27,32 +27,31 @@ public class Main {
         InputHelper inputHelper = new InputHelper();
         OutputFormatter outputFormatter = new OutputFormatter();
 
-        // 3. Initialize Validators (Business Rules)
         CarValidator carValidator = new CarValidator(carRepo);
-        InsuranceValidator insValidator = new InsuranceValidator(insRepo);
+        InsuranceValidator insValidator = new InsuranceValidator(insRepo, carRepo);
 
-        // 4. Initialize Service (Business Logic & Orchestration)
         CarInsuranceService service = new CarInsuranceService(
-                carRepo, 
-                insRepo, 
-                fileHandler, 
-                recordSorter, 
-                feeCalculator
+                carRepo,
+                insRepo,
+                fileHandler,
+                recordSorter,
+                feeCalculator,
+                carValidator,
+                insValidator
         );
-                
 
         // 5. Initialize Input Prompter (UI Form Manager)
         InputPrompter prompter = new InputPrompter(
-                inputHelper, 
-                carValidator, 
+                inputHelper,
+                carValidator,
                 insValidator
         );
 
         // 6. Initialize Controller (System Dispatcher)
         Controller controller = new Controller(
-                service, 
-                inputHelper, 
-                prompter, 
+                service,
+                inputHelper,
+                prompter,
                 outputFormatter
         );
 

@@ -34,7 +34,7 @@ public class InsuranceRepoImp implements InsuranceRepoInt {
 
     @Override
     public void update(String insuranceId, Insurance ins) {
-        list.put(insuranceId, ins);
+        list.put(normalize(insuranceId), ins);
     }
 
     @Override

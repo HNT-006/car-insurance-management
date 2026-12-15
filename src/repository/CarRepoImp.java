@@ -26,18 +26,18 @@ public class CarRepoImp implements CarRepoInt{
     
     @Override
     public void delete(String key){
-        list.remove(key.toUpperCase());
+        list.remove(normalize(key));
     }
     
     @Override 
     public void update(String key, Car car){
-       list.put(key.toUpperCase(), car); 
+       list.put(normalize(key), car); 
        //Không cần check luôn, bởi Service đã check rồi chỉ cần gọi là oke.
     }
     
     @Override
     public Car find(String key){
-        return list.get(key.toUpperCase());
+        return list.get(normalize(key));
     }
     @Override
     public List<Car> display(){

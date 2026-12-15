@@ -8,6 +8,8 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class FileHandler {
 
@@ -16,67 +18,54 @@ public class FileHandler {
     private static final String TEMP_SUFFIX = ".tmp";
 
     // ── SAVE ─────────────────────────────────────────────────────────────────
-    public boolean saveCars(List<Car> cars) {
-        return saveToFile(cars, CAR_FILE);
-    }
-
-    public boolean saveInsurances(List<Insurance> insurances) {
-        return saveToFile(insurances, INSURANCE_FILE);
-    }
-
-    /**
-     * Generic save — giữ nguyên tư duy từ FileUtils cũ, fix thêm: ATOMIC_MOVE
-     * fallback + cleanup .tmp khi rename fail.
-     */
-    private <T> boolean saveToFile(Collection<T> data, String fileName) {
-        File targetFile = new File(fileName);
-        File tempFile = new File(fileName + TEMP_SUFFIX);
-
-        // Bước 1: Ghi vào .tmp
-        try ( ObjectOutputStream oos = new ObjectOutputStream(
-                new FileOutputStream(tempFile))) {
-            oos.writeObject(data);
-        } catch (IOException e) {
-            System.err.println(">>> [!] SAVE FAILED — Could not write temp file: " + e.getMessage());
-            if (tempFile.exists()) {
-                tempFile.delete();
-            }
+    public boolean saveAll(List<Car> cars, List<Insurance> insurances) {
+        boolean written = writeTemp(cars, CAR_FILE) && writeTemp(insurances, INSURANCE_FILE);
+        if (!written) {
+            deleteTemp(CAR_FILE);
+            deleteTemp(INSURANCE_FILE);
             return false;
         }
 
-        // Bước 2: Atomic rename .tmp → .dat
-        try {
-            Files.move(tempFile.toPath(), targetFile.toPath(),
-                    StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
-            System.out.println(">>> [OK] Saved (atomic) " + data.size() + " record(s) → " + fileName);
+        boolean committed = commitTemp(CAR_FILE) && commitTemp(INSURANCE_FILE);
+        if (!committed) {
+            deleteTemp(CAR_FILE);
+            deleteTemp(INSURANCE_FILE);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean writeTemp(Collection<?> data, String fileName) {
+        File tempFile = new File(fileName + TEMP_SUFFIX);
+        try ( ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(tempFile))) {
+            oos.writeObject(data);
             return true;
-            /*GIẢI THÍCH CƠ CHẾ của ATOMIC:
-            ĐÂY LÀ KĨ THUẨT ATOMIC WRITING REPLACEMENT - Ghi tạm ở một file.tmp sau đó chuyển .tmp sang .dat (targetFile
-            Cơ chế: Đầu tiên là nó sẽ ghi dữ liệu hiện tại sang file.dat.tmp tạm thời sau đó 
-            ==> Sau đó, cố gắng đổi tên file.tmp sang file.dat
-            Điều này sẽ được đẩy sang công việc của HĐH và File System để cho việc chuyển đổi này chỉ trong một bước.*/
-        } catch (AtomicMoveNotSupportedException ex) {
-            // Fallback: ATOMIC_MOVE không support trên platform/filesystem này
-            try {
-                Files.move(tempFile.toPath(), targetFile.toPath(),
-                        StandardCopyOption.REPLACE_EXISTING);
-                System.out.println(">>> [OK] Saved (non-atomic fallback) " + data.size()
-                        + " record(s) → " + fileName);
-                return true;
-            } catch (IOException e) {
-                System.err.println(">>> [!] SAVE FAILED — Rename failed (fallback): " + e.getMessage());
-            }
-
         } catch (IOException e) {
-            System.err.println(">>> [!] SAVE FAILED — Rename failed: " + e.getMessage());
+            System.err.println(">>> [!] SAVE FAILED — Could not write temp file for " + fileName + ": " + e.getMessage());
+            return false;
         }
+    }
 
-        // Rename fail → cleanup .tmp còn sót
-        if (tempFile.exists()) {
-            tempFile.delete();
+    private boolean commitTemp(String fileName) {
+        Path temp = Paths.get(fileName + TEMP_SUFFIX);
+        Path target = Paths.get(fileName);
+        try {
+            try {
+                Files.move(temp, target,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ex) {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+            return true;
+        } catch (IOException e) {
+            System.err.println(">>> [!] SAVE FAILED — Rename failed for " + fileName + ": " + e.getMessage());
+            return false;
         }
-        return false;
+    }
+
+    private void deleteTemp(String fileName) {
+        new File(fileName + TEMP_SUFFIX).delete();
     }
 
     // ── LOAD ─────────────────────────────────────────────────────────────────
@@ -130,4 +119,3 @@ public class FileHandler {
         return Optional.empty();
     }
 }
-

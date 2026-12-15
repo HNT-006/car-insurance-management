@@ -17,7 +17,7 @@ public interface Validator<T> {
     */
     
     // Regex tên chủ xe / khách hàng (chữ cái và khoảng trắng, từ 2 đến 35 ký tự)
-    String OWNER_NAME_REGEX = "^[a-zA-Z\\s]{2,35}$";
+    String OWNER_NAME_REGEX = "^[\\p{L}\\p{M}\\s]{2,35}$";
     
     // Regex mã bảo hiểm (từ 4 đến 10 ký tự chữ hoặc số)
     String INSURANCE_ID_REGEX = "^[a-zA-Z0-9]{4,10}$";

@@ -10,7 +10,7 @@ import tools.sorter.CarSorterField;
 import tools.sorter.InsuranceSorterField;
 import tools.sorter.SorterType;
 import validator.ValidationException;
-
+import java.util.NoSuchElementException;
 import java.util.List;
 
 public class Controller {
@@ -53,58 +53,68 @@ public class Controller {
     }
 
     public void run() {
-        if (!loadOnStartup()) {
+        try {
+            if (!loadOnStartup()) {
+                return;
+            }
+            mainLoop();
+        } catch (NoSuchElementException e) {
+            System.err.println("\n>>> [!] INPUT STREAM CLOSED. EXITING.");
+            if (service.isDirty()) {
+                System.err.println(">>> [!] UNSAVED CHANGES WERE DISCARDED.");
+            }
+        } finally {
             inputHelper.close();
-            return;
         }
+    }
+
+    private void mainLoop() {
         boolean running = true;
         while (running) {
-            {
-                printMainMenu();
-                int choice = inputHelper.readInt("Select an option (1-10): ");
+            printMainMenu();
+            int choice = inputHelper.readInt("Select an option (1-10): ");
 
-                try {
-                    switch (choice) {
-                        case 1:
-                            addCarFlow();
-                            break;
-                        case 2:
-                            findCarFlow();
-                            break;
-                        case 3:
-                            updateCarFlow();
-                            break;
-                        case 4:
-                            deleteCarFlow();
-                            break;
-                        case 5:
-                            addInsuranceFlow();
-                            break;
-                        case 6:
-                            listInsurancesFlow();
-                            break;
-                        case 7:
-                            reportUninsuredFlow();
-                            break;
-                        case 8:
-                            saveDataFlow();
-                            break;
-                        case 9:
-                            loadDataFlow();
-                            break;
-                        case 10:
-                            running = quitFlow();
-                            break;
-                        default:
-                            System.err.println(">>> [!] INVALID OPTION. Please choose between 1 and 10.");
-                    }
-                } catch (ValidationException e) {
-                    // Catch any business logic errors thrown by the Service layer
-                    System.err.println(e.getMessage());
-                } catch (Exception e) {
-                    // Catch unexpected runtime errors to prevent program crash
-                    System.err.println(">>> [!] SYSTEM ERROR: " + e.getMessage());
+            try {
+                switch (choice) {
+                    case 1:
+                        addCarFlow();
+                        break;
+                    case 2:
+                        findCarFlow();
+                        break;
+                    case 3:
+                        updateCarFlow();
+                        break;
+                    case 4:
+                        deleteCarFlow();
+                        break;
+                    case 5:
+                        addInsuranceFlow();
+                        break;
+                    case 6:
+                        listInsurancesFlow();
+                        break;
+                    case 7:
+                        reportUninsuredFlow();
+                        break;
+                    case 8:
+                        saveDataFlow();
+                        break;
+                    case 9:
+                        loadDataFlow();
+                        break;
+                    case 10:
+                        running = quitFlow();
+                        break;
+                    default:
+                        System.err.println(">>> [!] INVALID OPTION. Please choose between 1 and 10.");
                 }
+            } catch (ValidationException e) {
+                System.err.println(e.getMessage());
+            } catch (NoSuchElementException e) {
+                throw e;
+            } catch (Exception e) {
+                System.err.println(">>> [!] SYSTEM ERROR: " + e.getMessage());
             }
         }
     }

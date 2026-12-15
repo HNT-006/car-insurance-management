@@ -178,7 +178,6 @@ public class OutputFormatter {
     private String toDisplayName(InsuranceSorterField field) {
         switch (field) {
             case INSURANCE_ID:    return "Insurance Id";
-            case ESTABLISHED_DATE: return "Established Date";
             case LICENSE_PLATE:   return "License Plate";
             case CUSTOMER_NAME:   return "Customer Name";
             case PERIOD:          return "Insurance Period";
