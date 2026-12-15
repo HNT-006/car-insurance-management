@@ -74,7 +74,7 @@ public class FileHandler {
      * car.getLicensePlate() — đúng với yêu cầu "phân Id thành key".
      */
     public Optional<Map<String, Car>> loadCars() {
-        Optional<List<Car>> loaded = loadFromFile(CAR_FILE);
+        Optional<List<Car>> loaded = loadFromFile(CAR_FILE, Car.class);
         if (!loaded.isPresent()) {
             return Optional.empty();
         }
@@ -86,7 +86,7 @@ public class FileHandler {
     }
 
     public Optional<Map<String, Insurance>> loadInsurances() {
-        Optional<List<Insurance>> loaded = loadFromFile(INSURANCE_FILE);
+        Optional<List<Insurance>> loaded = loadFromFile(INSURANCE_FILE, Insurance.class);
         if (!loaded.isPresent()) {
             return Optional.empty();
         }
@@ -97,8 +97,7 @@ public class FileHandler {
         return Optional.of(map);
     }
 
-    @SuppressWarnings("unchecked")
-    private <T> Optional<List<T>> loadFromFile(String fileName) {
+    private <T> Optional<List<T>> loadFromFile(String fileName, Class<T> type) {
         File file = new File(fileName);
 
         if (!file.exists()) {
@@ -107,7 +106,12 @@ public class FileHandler {
         }
 
         try ( ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
-            return Optional.of((List<T>) ois.readObject());
+            List<?> raw = (List<?>) ois.readObject();
+            List<T> result = new ArrayList<>(raw.size());
+            for (Object item : raw) {
+                result.add(type.cast(item));
+            }
+            return Optional.of(result);
         } catch (EOFException e) {
             System.err.println(">>> [!] LOAD FAILED — File empty or corrupted: " + fileName);
         } catch (ClassNotFoundException | ClassCastException e) {
@@ -119,3 +123,4 @@ public class FileHandler {
         return Optional.empty();
     }
 }
+

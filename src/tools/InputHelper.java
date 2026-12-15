@@ -11,7 +11,7 @@ public class InputHelper {
 
     private final Scanner sc;
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Validator.DATE_FORMAT_PATTERN)
-                                                                 .withResolverStyle(ResolverStyle.STRICT); //cần xem xét thêm
+            .withResolverStyle(ResolverStyle.STRICT); //cần xem xét thêm
 
     public InputHelper() {
         this.sc = new Scanner(System.in);
@@ -25,6 +25,16 @@ public class InputHelper {
             } catch (NumberFormatException e) {
                 System.err.println(">>> [!] ERROR: PLEASE ENTER A VALID INTEGER.");
             }
+        }
+    }
+
+    public int readIntInRange(String prompt, int min, int max) {
+        while (true) {
+            int value = readInt(prompt);
+            if (value >= min && value <= max) {
+                return value;
+            }
+            System.err.println(">>> [!] ERROR: VALUE MUST BE BETWEEN " + min + " AND " + max + ".");
         }
     }
 
@@ -63,25 +73,21 @@ public class InputHelper {
         }
     }
 
-    
     public boolean readConfirmation(String prompt) {
         while (true) {
             System.out.print(prompt.toUpperCase() + " (Y/N): ");
             String input = sc.nextLine().trim();
-            
-            if (input.isEmpty()) {
-                System.err.println(">>> [!] ERROR: PLEASE ENTER Y OR N.");
-                continue;
-            }
-            
-            String res = input.substring(0, 1).toLowerCase();
-            if (res.equals("y")) return true;
-            if (res.equals("n")) return false;
 
-            System.err.println(">>> [!] ERROR: INVALID CHOICE. PLEASE ENTER Y OR N.");
+            if (input.equalsIgnoreCase("y") || input.equalsIgnoreCase("yes")) {
+                return true;
+            }
+            if (input.equalsIgnoreCase("n") || input.equalsIgnoreCase("no")) {
+                return false;
+            }
+            System.err.println(">>> [!] ERROR: PLEASE ENTER Y OR N.");
         }
     }
-    
+
     /*==================JUST FOR UPDATE FUNCTION================
     START HERE ==> */
     public String readStringForUpdate(String prompt, String oldValue) {
@@ -109,7 +115,7 @@ public class InputHelper {
             }
         }
     }
-    
+
     public LocalDate readDateForUpdate(String prompt, LocalDate oldValue) {
         while (true) {
             String formattedOldValue = (oldValue != null) ? oldValue.format(formatter) : "N/A";
@@ -125,8 +131,9 @@ public class InputHelper {
             }
         }
     }
+
     /*END HERE ==>*/
-    public void close(){
+    public void close() {
         sc.close();
     }
 }

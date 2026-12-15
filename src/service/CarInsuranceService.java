@@ -17,9 +17,11 @@ import java.util.stream.Collectors;
 import repository.CarRepoInt;
 import repository.InsuranceRepoInt;
 import validator.Validator;
+import java.util.Set;
 
 public class CarInsuranceService {
 
+    private static final String MSG_UNREGISTERED = ">>> [!] ERROR: UNREGISTERED VEHICLE.";
     private final CarRepoInt carRepo;
     private final InsuranceRepoInt insRepo;
     private final FileHandler fileHandler;
@@ -52,6 +54,7 @@ public class CarInsuranceService {
     public boolean isDirty() {
         return dirtyFlag;
     }
+
     public void addCar(Car car) {
         carValidator.validate(car, false);
         carRepo.add(car);
@@ -61,7 +64,7 @@ public class CarInsuranceService {
     public Car findCar(String licensePlate) throws ValidationException {
         Car car = carRepo.find(licensePlate);
         if (car == null) {
-            throw new ValidationException("UNREGISTERED VEHICLE");
+            throw new ValidationException(MSG_UNREGISTERED);
         }
         return car;
     }
@@ -69,7 +72,7 @@ public class CarInsuranceService {
     public void updateCar(String licensePlate, Car updatedCar) throws ValidationException {
         Car existingCar = carRepo.find(licensePlate);
         if (existingCar == null) {
-            throw new ValidationException("UNREGISTERED VEHICLE");
+            throw new ValidationException(MSG_UNREGISTERED);
         }
         if (updatedCar == null || !licensePlate.equalsIgnoreCase(updatedCar.getLicensePlate())) {
             throw new ValidationException(">>> [!] ERROR: LICENSE PLATE CANNOT BE CHANGED DURING UPDATE.");
@@ -83,7 +86,7 @@ public class CarInsuranceService {
     public void deleteCar(String licensePlate) throws ValidationException {
         Car existingCar = carRepo.find(licensePlate);
         if (existingCar == null) {
-            throw new ValidationException("UNREGISTERED VEHICLE");
+            throw new ValidationException(MSG_UNREGISTERED);
         }
 
         if (insRepo.existByLicensePlate(licensePlate)) {
@@ -116,8 +119,12 @@ public class CarInsuranceService {
     }
 
     public List<Car> getUninsuredCarsReport(CarSorterField field, SorterType type) {
+        Set<String> insuredPlates = insRepo.display().stream()
+                .map(ins -> ins.getLicensePlate().toUpperCase())
+                .collect(Collectors.toSet());
+
         List<Car> uninsuredCars = carRepo.display().stream()
-                .filter(car -> !insRepo.existByLicensePlate(car.getLicensePlate()))
+                .filter(car -> !insuredPlates.contains(car.getLicensePlate().toUpperCase()))
                 .collect(Collectors.toList());
 
         return recordSorter.sort(uninsuredCars, field, type);

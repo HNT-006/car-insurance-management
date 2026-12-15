@@ -14,7 +14,8 @@ import java.util.Objects;
  * @author NGOC THONG
  */
 public class Insurance implements Serializable {
-        private static final long serialVersionUID = 1L;
+
+    private static final long serialVersionUID = 1L;
 
     private String insuranceId; //HashMap ==> Key
     private LocalDate establishedDate; //Unique
@@ -85,16 +86,17 @@ public class Insurance implements Serializable {
                 "\n  %-20s: %s"
                 + "\n  %-20s: %s"
                 + "\n  %-20s: %s"
+                + "\n  %-20s: %s"
                 + "\n  %-20s: %d"
                 + "\n  %-20s: %.2f",
                 "Insurance Id", insuranceId,
                 "Established Date", establishedDate.format(
                         DateTimeFormatter.ofPattern("dd/MM/yyyy")),
                 "License Plate", licensePlate,
+                "Customer Name", customerName,
                 "Period", period,
                 "Fee", fee
         );
-
     }
 
     @Override
@@ -118,5 +120,5 @@ public class Insurance implements Serializable {
         final Insurance other = (Insurance) obj;
         return Objects.equals(this.insuranceId, other.insuranceId);
     }
-    
+
 }

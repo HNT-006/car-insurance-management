@@ -113,12 +113,13 @@ public class Controller {
                 System.err.println(e.getMessage());
             } catch (NoSuchElementException e) {
                 throw e;
+
             } catch (Exception e) {
-                System.err.println(">>> [!] SYSTEM ERROR: " + e.getMessage());
+                System.err.println(">>> [!] SYSTEM ERROR: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
     }
-    // --- FUNCTION 1: Add Car ---
+// --- FUNCTION 1: Add Car ---
 
     private void addCarFlow() {
         boolean continueAdding;
@@ -179,7 +180,7 @@ public class Controller {
 
     // --- FUNCTION 6: List Insurances ---
     private void listInsurancesFlow() {
-        int year = inputHelper.readInt("Enter year to filter (e.g., 2023): ");
+        int year = inputHelper.readIntInRange("Enter year to filter (e.g., 2023): ", 1, 9999);
         InsuranceSorterField field = getInsuranceSorterField();
         SorterType type = getSorterType();
 
@@ -272,10 +273,11 @@ public class Controller {
         System.out.println(" 1. Insurance ID");
         System.out.println(" 2. Established Date");
         System.out.println(" 3. License Plate");
-        System.out.println(" 4. Insurance Period");
-        System.out.println(" 5. Insurance Fee");
+        System.out.println(" 4. Customer Name");
+        System.out.println(" 5. Insurance Period");
+        System.out.println(" 6. Insurance Fee");
         while (true) {
-            int choice = inputHelper.readInt("Enter choice (1-5): ");
+            int choice = inputHelper.readInt("Enter choice (1-6): ");
             switch (choice) {
                 case 1:
                     return InsuranceSorterField.INSURANCE_ID;
@@ -284,8 +286,10 @@ public class Controller {
                 case 3:
                     return InsuranceSorterField.LICENSE_PLATE;
                 case 4:
-                    return InsuranceSorterField.PERIOD;
+                    return InsuranceSorterField.CUSTOMER_NAME;
                 case 5:
+                    return InsuranceSorterField.PERIOD;
+                case 6:
                     return InsuranceSorterField.FEE;
                 default:
                     System.err.println(">>> [!] Invalid choice.");
