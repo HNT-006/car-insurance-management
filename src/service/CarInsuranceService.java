@@ -10,6 +10,8 @@ import tools.sorter.CarSorterField;
 import tools.sorter.InsuranceSorterField;
 import tools.sorter.SorterType;
 
+import java.util.Map;
+import java.util.Optional;
 import java.util.List;
 import java.util.stream.Collectors;
 import repository.CarRepoInt;
@@ -122,9 +124,17 @@ public class CarInsuranceService {
         return false;
     }
 
-    public void loadData() {
-        carRepo.replaceAll(fileHandler.loadCars());
-        insRepo.replaceAll(fileHandler.loadInsurances());
+       public boolean loadData() {
+        Optional<Map<String, Car>> cars = fileHandler.loadCars();
+        Optional<Map<String, Insurance>> insurances = fileHandler.loadInsurances();
+
+        if (!cars.isPresent() || !insurances.isPresent()) {
+            return false;
+        }
+
+        carRepo.replaceAll(cars.get());
+        insRepo.replaceAll(insurances.get());
         dirtyFlag = false;
+        return true;
     }
 }

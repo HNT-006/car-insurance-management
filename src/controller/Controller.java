@@ -27,57 +27,6 @@ public class Controller {
         this.outputFormatter = outputFormatter;
     }
 
-    public void run() {
-        boolean running = true;
-        while (running) {
-            printMainMenu();
-            int choice = inputHelper.readInt("Select an option (1-10): ");
-
-            try {
-                switch (choice) {
-                    case 1:
-                        addCarFlow();
-                        break;
-                    case 2:
-                        findCarFlow();
-                        break;
-                    case 3:
-                        updateCarFlow();
-                        break;
-                    case 4:
-                        deleteCarFlow();
-                        break;
-                    case 5:
-                        addInsuranceFlow();
-                        break;
-                    case 6:
-                        listInsurancesFlow();
-                        break;
-                    case 7:
-                        reportUninsuredFlow();
-                        break;
-                    case 8:
-                        saveDataFlow();
-                        break;
-                    case 9:
-                        loadDataFlow();
-                        break;
-                    case 10:
-                        running = quitFlow();
-                        break;
-                    default:
-                        System.err.println(">>> [!] INVALID OPTION. Please choose between 1 and 10.");
-                }
-            } catch (ValidationException e) {
-                // Catch any business logic errors thrown by the Service layer
-                System.err.println(e.getMessage());
-            } catch (Exception e) {
-                // Catch unexpected runtime errors to prevent program crash
-                System.err.println(">>> [!] SYSTEM ERROR: " + e.getMessage());
-            }
-        }
-    }
-
     private void printMainMenu() {
         System.out.println("\n============================================");
         System.out.println("        CAR INSURANCE MANAGEMENT");
@@ -95,7 +44,72 @@ public class Controller {
         System.out.println("============================================");
     }
 
+    private boolean loadOnStartup() {
+        if (service.loadData()) {
+            return true;
+        }
+        System.err.println(">>> [!] WARNING: Could not read existing data files. Saving later will OVERWRITE them.");
+        return inputHelper.readConfirmation("Continue with empty data?");
+    }
+
+    public void run() {
+        if (!loadOnStartup()) {
+            inputHelper.close();
+            return;
+        }
+        boolean running = true;
+        while (running) {
+            {
+                printMainMenu();
+                int choice = inputHelper.readInt("Select an option (1-10): ");
+
+                try {
+                    switch (choice) {
+                        case 1:
+                            addCarFlow();
+                            break;
+                        case 2:
+                            findCarFlow();
+                            break;
+                        case 3:
+                            updateCarFlow();
+                            break;
+                        case 4:
+                            deleteCarFlow();
+                            break;
+                        case 5:
+                            addInsuranceFlow();
+                            break;
+                        case 6:
+                            listInsurancesFlow();
+                            break;
+                        case 7:
+                            reportUninsuredFlow();
+                            break;
+                        case 8:
+                            saveDataFlow();
+                            break;
+                        case 9:
+                            loadDataFlow();
+                            break;
+                        case 10:
+                            running = quitFlow();
+                            break;
+                        default:
+                            System.err.println(">>> [!] INVALID OPTION. Please choose between 1 and 10.");
+                    }
+                } catch (ValidationException e) {
+                    // Catch any business logic errors thrown by the Service layer
+                    System.err.println(e.getMessage());
+                } catch (Exception e) {
+                    // Catch unexpected runtime errors to prevent program crash
+                    System.err.println(">>> [!] SYSTEM ERROR: " + e.getMessage());
+                }
+            }
+        }
+    }
     // --- FUNCTION 1: Add Car ---
+
     private void addCarFlow() {
         boolean continueAdding;
         do {
@@ -191,29 +205,37 @@ public class Controller {
                 return;
             }
         }
-        service.loadData();
-        System.out.println(">>> [+] Data loaded from files successfully.");
+
+        if (service.loadData()) {
+            System.out.println(">>> [+] Data loaded from files successfully.");
+        } else {
+            System.err.println(">>> [!] Failed to load data. Data in memory is unchanged.");
+        }
     }
 
     // --- FUNCTION 10: Quit ---
     private boolean quitFlow() {
         boolean confirm = inputHelper.readConfirmation("Are you sure you want to quit?");
         if (!confirm) {
-            return true; // Keep running
+            return true;
         }
 
         if (service.isDirty()) {
             System.out.println("\n>>> [!] WARNING: You have unsaved changes.");
             boolean saveBeforeQuit = inputHelper.readConfirmation("Do you want to save data before exiting?");
             if (saveBeforeQuit) {
-                service.saveData();
-                System.out.println(">>> [+] Data saved.");
+                if (service.saveData()) {
+                    System.out.println(">>> [+] Data saved.");
+                } else {
+                    System.err.println(">>> [!] Save failed. Returning to menu so you do not lose data.");
+                    return true;
+                }
             }
         }
 
-        inputHelper.close(); // Clean up resources
+        inputHelper.close();
         System.out.println(">>> Exiting system. Goodbye!");
-        return false; // Stop running
+        return false;
     }
 
     // =========================================================================

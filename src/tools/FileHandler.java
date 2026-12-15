@@ -84,45 +84,41 @@ public class FileHandler {
      * Load carInfo.dat → rebuild Map<licensePlate, Car>. Key được extract từ
      * car.getLicensePlate() — đúng với yêu cầu "phân Id thành key".
      */
-    public Map<String, Car> loadCars() {
-        List<Car> list = loadFromFile(CAR_FILE, new ArrayList<>());
-        Map<String, Car> map = new HashMap<>();
-        for (Car car : list) {
-            map.put(car.getLicensePlate(), car);
+    public Optional<Map<String, Car>> loadCars() {
+        Optional<List<Car>> loaded = loadFromFile(CAR_FILE);
+        if (!loaded.isPresent()) {
+            return Optional.empty();
         }
-        return map;
+        Map<String, Car> map = new HashMap<>();
+        for (Car car : loaded.get()) {
+            map.put(car.getLicensePlate().toUpperCase(), car);
+        }
+        return Optional.of(map);
     }
 
-    /**
-     * Load insurancesInfor.dat → rebuild Map<insuranceId, Insurance>.
-     */
-    public Map<String, Insurance> loadInsurances() {
-        List<Insurance> list = loadFromFile(INSURANCE_FILE, new ArrayList<>());
+    public Optional<Map<String, Insurance>> loadInsurances() {
+        Optional<List<Insurance>> loaded = loadFromFile(INSURANCE_FILE);
+        if (!loaded.isPresent()) {
+            return Optional.empty();
+        }
         Map<String, Insurance> map = new HashMap<>();
-        for (Insurance ins : list) {
+        for (Insurance ins : loaded.get()) {
             map.put(ins.getInsuranceId().toUpperCase(), ins);
         }
-        return map;
+        return Optional.of(map);
     }
 
-    /**
-     * Generic load — giữ nguyên signature từ FileUtils cũ. Fix thêm: handle
-     * EOFException riêng + tách FileNotFoundException.
-     * Này nhớ là lấy từ file FileUtil.java cũ là được.
-     */
     @SuppressWarnings("unchecked")
-    private <C extends Collection<T>, T> C loadFromFile(String fileName, C defaultCollection) {
+    private <T> Optional<List<T>> loadFromFile(String fileName) {
         File file = new File(fileName);
 
         if (!file.exists()) {
             System.out.println(">>> [INFO] " + fileName + " not found. Starting with empty data.");
-            return defaultCollection;
+            return Optional.of(new ArrayList<>());
         }
 
-        try ( ObjectInputStream ois = new ObjectInputStream(
-                new FileInputStream(file))) {
-            return (C) ois.readObject();
-
+        try ( ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
+            return Optional.of((List<T>) ois.readObject());
         } catch (EOFException e) {
             System.err.println(">>> [!] LOAD FAILED — File empty or corrupted: " + fileName);
         } catch (ClassNotFoundException | ClassCastException e) {
@@ -131,21 +127,7 @@ public class FileHandler {
             System.err.println(">>> [!] LOAD FAILED [" + fileName + "]: " + e.getMessage());
         }
 
-        return defaultCollection;
+        return Optional.empty();
     }
-//    private <T> Optional<List<T>> loadFromFile(String fileName) {
-//    File file = new File(fileName);
-//    if (!file.exists()) {
-//        System.out.println(">>> [INFO] " + fileName + " not found. Starting with empty data.");
-//        return Optional.of(new ArrayList<>());
-//    }
-//    try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
-//        @SuppressWarnings("unchecked")
-//        List<T> data = (List<T>) ois.readObject();
-//        return Optional.of(data);
-//    } catch (IOException | ClassNotFoundException | ClassCastException e) {
-//        System.err.println(">>> [!] LOAD FAILED [" + fileName + "]: " + e.getMessage());
-//        return Optional.empty();
-//    }
-//}
 }
+

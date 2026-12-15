@@ -54,9 +54,11 @@ public class CarRepoImp implements CarRepoInt{
         return list.containsKey(licensePlate.toUpperCase());
     }
     
-    @Override
-    public void replaceAll(Map<? extends String, ? extends Car> data){
+        @Override
+    public void replaceAll(Map<? extends String, ? extends Car> data) {
         list.clear();
-        list.putAll(data);
+        for (Car car : data.values()) {
+            add(car);
+        }
     }
 }

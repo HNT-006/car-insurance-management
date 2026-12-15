@@ -14,6 +14,7 @@ import java.util.Objects;
  * @author NGOC THONG
  */
 public class Insurance implements Serializable {
+        private static final long serialVersionUID = 1L;
 
     private String insuranceId; //HashMap ==> Key
     private LocalDate establishedDate; //Unique
