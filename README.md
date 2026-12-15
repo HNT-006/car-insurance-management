@@ -117,21 +117,25 @@ src
 
 The project was developed in NetBeans. To run it from NetBeans, open the project and run `Main`.
 
-To compile and run from the command line:
+To compile and run from the command line, open a terminal in the project root (the folder that contains `src`). Use the commands for your shell. They are **not interchangeable**: in PowerShell, `find` is a different Windows program, so the bash command fails there.
 
-```bash
-mkdir out
-javac -d out $(find . -name "*.java")
-java -cp out Main
-```
-
-On Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 mkdir out
-javac -d out (Get-ChildItem -Recurse -Filter *.java).FullName
+javac -encoding UTF-8 -d out (Get-ChildItem src -Recurse -Filter *.java).FullName
 java -cp out Main
 ```
+
+**macOS, Linux, or Git Bash:**
+
+```bash
+mkdir out
+javac -encoding UTF-8 -d out $(find src -name "*.java")
+java -cp out Main
+```
+
+The `-encoding UTF-8` flag is needed because some source files contain Vietnamese comments and special characters. If Vietnamese names show up garbled in a Windows console, run `chcp 65001` first, or run the program from NetBeans.
 
 Data files are created in the working directory when you first choose Save.
 
